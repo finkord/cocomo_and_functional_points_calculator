@@ -1,6 +1,5 @@
 <!DOCTYPE html>
 <html lang="uk" data-theme="light">
-<!-- Default theme -->
 
 <head>
   <meta charset="UTF-8" />
@@ -456,7 +455,6 @@
       </button>
     </div>
 
-    <!-- COCOMO 1 Section -->
     <div id="cocomo1-section">
       <div class="segmented-button-container">
         <button id="basic-tab" class="segmented-button active">
@@ -485,12 +483,10 @@
 
       <div id="intermediate-section" class="hidden fade-in-section">
         <div id="cost-drivers-grid" class="drivers-grid">
-          <!-- Атрибути COCOMO 1 генеруються динамічно -->
         </div>
       </div>
     </div>
 
-    <!-- COCOMO 2 Section -->
     <div id="cocomo2-section" class="hidden fade-in-section">
       <div class="main-inputs-grid">
         <div class="field-container">
@@ -498,18 +494,38 @@
           <label for="kloc2" class="field-label">Розмір проекту (KLOC)</label>
         </div>
       </div>
+
+      <div class="segmented-button-container" id="cocomo2-submodel-selector">
+        <button id="early-design-tab" class="segmented-button">
+          Early Design
+        </button>
+        <button id="post-architecture-tab" class="segmented-button active">
+          Post-Architecture
+        </button>
+      </div>
+
       <div>
         <h3 class="section-title">Фактори масштабу (Scale Factors)</h3>
         <div id="scale-factors-grid" class="drivers-grid">
-          <!-- Фактори масштабу COCOMO 2 генеруються динамічно -->
         </div>
       </div>
-      <div class="section-spacer">
-        <h3 class="section-title">Множники зусиль (Effort Multipliers)</h3>
-        <div id="effort-multipliers-grid" class="drivers-grid">
-          <!-- Множники зусиль COCOMO 2 генеруються динамічно -->
+
+      <div id="post-architecture-section">
+        <div class="section-spacer">
+          <h3 class="section-title">Множники зусиль (Effort Multipliers)</h3>
+          <div id="effort-multipliers-grid" class="drivers-grid">
+          </div>
         </div>
       </div>
+
+      <div id="early-design-section" class="hidden">
+        <div class="section-spacer">
+          <h3 class="section-title">Множники трудомісткості (Early Design)</h3>
+          <div id="early-design-multipliers-grid" class="drivers-grid">
+          </div>
+        </div>
+      </div>
+
     </div>
 
     <div class="results-section">

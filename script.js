@@ -96,6 +96,25 @@ document.addEventListener("DOMContentLoaded", () => {
         "Дуже високий",
         "Надзвичайно високий",
       ],
+      // NEW: Ratings for Early Design based on the image
+      // ratingsEarlyDesign: [
+      //   "Extra Low",
+      //   "Very Low",
+      //   "Low",
+      //   "Nominal",
+      //   "High",
+      //   "Very High",
+      //   "Extra High",
+      // ],
+      ratingsEarlyDesign: [
+        "Екстра низький",
+        "Дуже низький",
+        "Низький",
+        "Номінальний",
+        "Високий",
+        "Дуже високий",
+        "Надзвичайно високий",
+      ],
       scaleFactors: {
         PREC: {
           name: "Прецедентність",
@@ -118,6 +137,7 @@ document.addEventListener("DOMContentLoaded", () => {
           values: [7.8, 6.24, 4.68, 3.12, 1.56, 0.0],
         },
       },
+      // These are for Post-Architecture
       effortMultipliers: {
         ACAP: {
           name: "Кваліфікація аналітиків",
@@ -188,6 +208,37 @@ document.addEventListener("DOMContentLoaded", () => {
           values: [1.43, 1.14, 1.0, 1.0, 1.0, null],
         },
       },
+      // NEW: Data for Early Design from the image
+      effortMultipliersEarlyDesign: {
+        PERS: {
+          name: "Кваліфікація персоналу (PERS)",
+          values: [2.12, 1.62, 1.26, 1.0, 0.83, 0.63, 0.5],
+        },
+        PREX: {
+          name: "Досвід персоналу (PREX)",
+          values: [1.59, 1.33, 1.22, 1.0, 0.87, 0.74, 0.62],
+        },
+        RCPX: {
+          name: "Складність продукту (RCPX)",
+          values: [0.49, 0.6, 0.83, 1.0, 1.33, 1.91, 2.72],
+        },
+        RUSE: {
+          name: "Повторне використання (RUSE)",
+          values: [null, null, 0.95, 1.0, 1.07, 1.15, 1.24],
+        },
+        PDIF: {
+          name: "Складність платформи (PDIF)",
+          values: [null, null, 0.87, 1.0, 1.29, 1.81, 2.61],
+        },
+        FCIL: {
+          name: "Обладнання (FCIL)",
+          values: [1.43, 1.3, 1.1, 1.0, 0.87, 0.73, 0.62],
+        },
+        SCED: {
+          name: "Стиснення графіка (SCED)",
+          values: [null, 1.43, 1.14, 1.0, 1.0, null, null],
+        },
+      },
     },
   };
 
@@ -206,9 +257,20 @@ document.addEventListener("DOMContentLoaded", () => {
   const intermediateTab = document.getElementById("intermediate-tab");
   const intermediateSection = document.getElementById("intermediate-section");
   const costDriversGrid = document.getElementById("cost-drivers-grid");
+
+  // COCOMO 2 Elements
   const scaleFactorsGrid = document.getElementById("scale-factors-grid");
+  const earlyDesignTab = document.getElementById("early-design-tab");
+  const postArchitectureTab = document.getElementById("post-architecture-tab");
+  const earlyDesignSection = document.getElementById("early-design-section");
+  const postArchitectureSection = document.getElementById(
+    "post-architecture-section"
+  );
   const effortMultipliersGrid = document.getElementById(
     "effort-multipliers-grid"
+  );
+  const earlyDesignMultipliersGrid = document.getElementById(
+    "early-design-multipliers-grid"
   );
 
   const effortResult = document.getElementById("effort-result");
@@ -223,9 +285,10 @@ document.addEventListener("DOMContentLoaded", () => {
   // --- State ---
   let currentModel = "cocomo1";
   let c1Mode = "basic";
+  let c2Mode = "post-architecture"; // NEW: State for COCOMO 2 sub-model
 
   // --- Dynamic UI Creation ---
-  function createSelectInputs(gridElement, drivers, ratings, model) {
+  function createSelectInputs(gridElement, drivers, ratings, modelSuffix) {
     gridElement.innerHTML = "";
     for (const key in drivers) {
       const driver = drivers[key];
@@ -233,7 +296,7 @@ document.addEventListener("DOMContentLoaded", () => {
       container.className = "field-container";
 
       const select = document.createElement("select");
-      select.id = `${key}-${model}`;
+      select.id = `${key}-${modelSuffix}`; // Use dynamic suffix
       select.className = "field-select";
 
       ratings.forEach((rating, index) => {
@@ -245,7 +308,7 @@ document.addEventListener("DOMContentLoaded", () => {
           option.disabled = true;
         }
 
-        if (rating === "Номінальний") {
+        if (rating === "Номінальний" || rating === "Nominal") {
           option.selected = true;
         }
         select.appendChild(option);
@@ -293,7 +356,11 @@ document.addEventListener("DOMContentLoaded", () => {
       for (const key in CONSTANTS.COCOMO1.costDrivers) {
         const select = document.getElementById(`${key}-c1`);
         const ratingIndex = parseInt(select.value);
-        eaf *= CONSTANTS.COCOMO1.costDrivers[key].values[ratingIndex];
+        const multiplierValue =
+          CONSTANTS.COCOMO1.costDrivers[key].values[ratingIndex];
+        if (multiplierValue !== null) {
+          eaf *= multiplierValue;
+        }
       }
     }
 
@@ -323,14 +390,40 @@ document.addEventListener("DOMContentLoaded", () => {
 
     let em = 1;
     let scedMultiplier = 1;
-    for (const key in CONSTANTS.COCOMO2.effortMultipliers) {
-      const select = document.getElementById(`${key}-c2`);
-      const ratingIndex = parseInt(select.value);
-      const multiplierValue =
-        CONSTANTS.COCOMO2.effortMultipliers[key].values[ratingIndex];
-      em *= multiplierValue;
-      if (key === "SCED") {
-        scedMultiplier = multiplierValue;
+
+    // UPDATED: Conditional EM calculation
+    if (c2Mode === "post-architecture") {
+      for (const key in CONSTANTS.COCOMO2.effortMultipliers) {
+        const select = document.getElementById(`${key}-c2`);
+        const ratingIndex = parseInt(select.value);
+        const multiplierValue =
+          CONSTANTS.COCOMO2.effortMultipliers[key].values[ratingIndex];
+
+        if (multiplierValue !== null) {
+          // Bug fix: check for null
+          em *= multiplierValue;
+          if (key === "SCED") {
+            scedMultiplier = multiplierValue;
+          }
+        }
+      }
+    } else {
+      // c2Mode === "early-design"
+      for (const key in CONSTANTS.COCOMO2.effortMultipliersEarlyDesign) {
+        const select = document.getElementById(`${key}-c2-ed`); // Use new ID suffix
+        const ratingIndex = parseInt(select.value);
+        const multiplierValue =
+          CONSTANTS.COCOMO2.effortMultipliersEarlyDesign[key].values[
+            ratingIndex
+          ];
+
+        if (multiplierValue !== null) {
+          // Bug fix: check for null
+          em *= multiplierValue;
+          if (key === "SCED") {
+            scedMultiplier = multiplierValue;
+          }
+        }
       }
     }
 
@@ -392,6 +485,20 @@ document.addEventListener("DOMContentLoaded", () => {
       cocomo1Section.classList.add("hidden");
       eafLabel.textContent = "EM";
       eafResultCard.classList.remove("hidden");
+
+      // NEW: Toggle COCOMO 2 sub-models
+      if (c2Mode === "post-architecture") {
+        postArchitectureTab.classList.add("active");
+        earlyDesignTab.classList.remove("active");
+        postArchitectureSection.classList.remove("hidden");
+        earlyDesignSection.classList.add("hidden");
+      } else {
+        // early-design
+        earlyDesignTab.classList.add("active");
+        postArchitectureTab.classList.remove("active");
+        earlyDesignSection.classList.remove("hidden");
+        postArchitectureSection.classList.add("hidden");
+      }
     }
     calculate();
   }
@@ -439,6 +546,16 @@ document.addEventListener("DOMContentLoaded", () => {
     updateUI();
   });
 
+  // NEW: Listeners for COCOMO 2 sub-models
+  earlyDesignTab.addEventListener("click", () => {
+    c2Mode = "early-design";
+    updateUI();
+  });
+  postArchitectureTab.addEventListener("click", () => {
+    c2Mode = "post-architecture";
+    updateUI();
+  });
+
   themeToggle.addEventListener("click", toggleTheme);
 
   // --- Initialization ---
@@ -450,18 +567,23 @@ document.addEventListener("DOMContentLoaded", () => {
     if (savedTheme) applyTheme(savedTheme);
     else if (prefersDark) applyTheme("dark");
 
+    // COCOMO 1
     createSelectInputs(
       costDriversGrid,
       CONSTANTS.COCOMO1.costDrivers,
       CONSTANTS.COCOMO1.ratings,
       "c1"
     );
+
+    // COCOMO 2 - Scale Factors (Common)
     createSelectInputs(
       scaleFactorsGrid,
       CONSTANTS.COCOMO2.scaleFactors,
       CONSTANTS.COCOMO2.ratings,
       "c2"
     );
+
+    // COCOMO 2 - Post-Architecture EMs
     // I also re-ordered the Effort Multipliers to match the PDF table for consistency.
     const orderedEffortMultipliers = {
       ACAP: CONSTANTS.COCOMO2.effortMultipliers.ACAP,
@@ -487,6 +609,14 @@ document.addEventListener("DOMContentLoaded", () => {
       orderedEffortMultipliers,
       CONSTANTS.COCOMO2.ratings,
       "c2"
+    );
+
+    // NEW: COCOMO 2 - Early Design EMs
+    createSelectInputs(
+      earlyDesignMultipliersGrid,
+      CONSTANTS.COCOMO2.effortMultipliersEarlyDesign,
+      CONSTANTS.COCOMO2.ratingsEarlyDesign,
+      "c2-ed" // New suffix to avoid ID conflicts
     );
 
     updateUI();
