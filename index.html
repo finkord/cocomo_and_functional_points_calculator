@@ -1,0 +1,544 @@
+<!DOCTYPE html>
+<html lang="uk" data-theme="light">
+<!-- Default theme -->
+
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Калькулятор COCOMO 1 & 2 - Material Design 3</title>
+  <link rel="icon"
+    href="data:image/svg+xml,%3csvg width='64' height='64' viewBox='0 0 64 64' fill='none' xmlns='http://www.w3.org/2000/svg'%3e%3crect width='64' height='64' rx='12' fill='%236750A4'/%3e%3cpath d='M45.5 32C45.5 40.5564 38.5564 47.5 30 47.5C21.4437 47.5 14.5 40.5564 14.5 32C14.5 23.4437 21.4437 16.5 30 16.5C34.5684 16.5 38.6833 18.5135 41.5 21.5' stroke='white' stroke-width='6' stroke-linecap='round'/%3e%3c/svg%3e" />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet" />
+  <style>
+    /* --- Material Design 3 Expressive Color Palette --- */
+    :root {
+      /* Light Theme Colors */
+      --md-sys-color-primary: #6750a4;
+      --md-sys-color-on-primary: #ffffff;
+      --md-sys-color-primary-container: #eaddff;
+      --md-sys-color-on-primary-container: #21005d;
+      --md-sys-color-secondary: #625b71;
+      --md-sys-color-on-secondary: #ffffff;
+      --md-sys-color-secondary-container: #e8def8;
+      --md-sys-color-on-secondary-container: #1d192b;
+      --md-sys-color-tertiary: #7d5260;
+      --md-sys-color-on-tertiary: #ffffff;
+      --md-sys-color-tertiary-container: #ffd8e4;
+      --md-sys-color-on-tertiary-container: #31111d;
+      --md-sys-color-error: #b3261e;
+      --md-sys-color-on-error: #ffffff;
+      --md-sys-color-background: #f7f2fa;
+      --md-sys-color-on-background: #1c1b1f;
+      --md-sys-color-surface: #fef7ff;
+      --md-sys-color-on-surface: #1c1b1f;
+      --md-sys-color-surface-variant: #e7e0ec;
+      --md-sys-color-on-surface-variant: #49454f;
+      --md-sys-color-outline: #79747e;
+      --md-sys-color-shadow: #000000;
+    }
+
+    :root[data-theme="dark"] {
+      /* Dark Theme Colors */
+      --md-sys-color-primary: #d0bcff;
+      --md-sys-color-on-primary: #381e72;
+      --md-sys-color-primary-container: #4f378b;
+      --md-sys-color-on-primary-container: #eaddff;
+      --md-sys-color-secondary: #ccc2dc;
+      --md-sys-color-on-secondary: #332d41;
+      --md-sys-color-secondary-container: #4a4458;
+      --md-sys-color-on-secondary-container: #e8def8;
+      --md-sys-color-tertiary: #efb8c8;
+      --md-sys-color-on-tertiary: #492532;
+      --md-sys-color-tertiary-container: #633b48;
+      --md-sys-color-on-tertiary-container: #ffd8e4;
+      --md-sys-color-error: #f2b8b5;
+      --md-sys-color-on-error: #601410;
+      --md-sys-color-background: #141218;
+      --md-sys-color-on-background: #e6e1e5;
+      --md-sys-color-surface: #1c1b1f;
+      --md-sys-color-on-surface: #e6e1e5;
+      --md-sys-color-surface-variant: #49454f;
+      --md-sys-color-on-surface-variant: #cac4d0;
+      --md-sys-color-outline: #938f99;
+      --md-sys-color-shadow: #000000;
+    }
+
+    /* --- Base Styles --- */
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    body {
+      font-family: "Inter", sans-serif;
+      background-color: var(--md-sys-color-background);
+      color: var(--md-sys-color-on-background);
+      display: flex;
+      justify-content: center;
+      align-items: flex-start;
+      /* Align to top for longer content */
+      min-height: 100vh;
+      padding: 2rem 1rem;
+      transition: background-color 0.3s, color 0.3s;
+    }
+
+    /* --- Main Container --- */
+    .main-container {
+      width: 100%;
+      max-width: 900px;
+      background-color: var(--md-sys-color-surface);
+      border-radius: 28px;
+      padding: 2rem 2.5rem;
+      box-shadow: 0 4px 20px rgba(0, 0, 0, 0.1);
+      transition: background-color 0.3s;
+    }
+
+    header {
+      text-align: center;
+      margin-bottom: 2.5rem;
+      position: relative;
+    }
+
+    header h1 {
+      font-size: 2.5rem;
+      font-weight: 700;
+      color: var(--md-sys-color-primary);
+    }
+
+    header p {
+      font-size: 1rem;
+      color: var(--md-sys-color-on-surface-variant);
+      margin-top: 0.5rem;
+    }
+
+    .section-title {
+      font-size: 1.25rem;
+      font-weight: 600;
+      color: var(--md-sys-color-on-surface-variant);
+      margin-bottom: 1.5rem;
+      padding-bottom: 0.5rem;
+      border-bottom: 1px solid var(--md-sys-color-surface-variant);
+    }
+
+    /* --- Theme Toggle --- */
+    #theme-toggle {
+      position: absolute;
+      top: 0;
+      right: 0;
+      background: none;
+      border: none;
+      cursor: pointer;
+      padding: 0.5rem;
+      border-radius: 50%;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      color: var(--md-sys-color-on-surface-variant);
+    }
+
+    #theme-toggle:hover {
+      background-color: rgba(0, 0, 0, 0.05);
+    }
+
+    [data-theme="dark"] #theme-toggle:hover {
+      background-color: rgba(255, 255, 255, 0.1);
+    }
+
+    #theme-toggle svg {
+      width: 24px;
+      height: 24px;
+    }
+
+    .sun-icon {
+      display: none;
+    }
+
+    .moon-icon {
+      display: block;
+    }
+
+    [data-theme="dark"] .sun-icon {
+      display: block;
+    }
+
+    [data-theme="dark"] .moon-icon {
+      display: none;
+    }
+
+    /* --- Segmented Buttons --- */
+    .segmented-button-container {
+      display: flex;
+      width: 100%;
+      border: 1px solid var(--md-sys-color-outline);
+      border-radius: 100px;
+      overflow: hidden;
+      margin-bottom: 1.5rem;
+    }
+
+    .segmented-button {
+      flex: 1;
+      padding: 0.75rem 0.5rem;
+      border: none;
+      background-color: transparent;
+      color: var(--md-sys-color-primary);
+      font-family: "Inter", sans-serif;
+      font-size: 0.875rem;
+      font-weight: 600;
+      cursor: pointer;
+      transition: background-color 0.3s, color 0.3s;
+      position: relative;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+    .segmented-button:not(:last-child) {
+      border-right: 1px solid var(--md-sys-color-outline);
+    }
+
+    .segmented-button.active {
+      background-color: var(--md-sys-color-primary-container);
+      color: var(--md-sys-color-on-primary-container);
+    }
+
+    .segmented-button input[type="radio"] {
+      position: absolute;
+      opacity: 0;
+      width: 100%;
+      height: 100%;
+      cursor: pointer;
+    }
+
+    /* --- Text & Select Fields (MD3 Filled Style) --- */
+    .field-container {
+      position: relative;
+      background-color: var(--md-sys-color-surface-variant);
+      border-top-left-radius: 8px;
+      border-top-right-radius: 8px;
+      padding-top: 1.25rem;
+      transition: background-color 0.3s;
+    }
+
+    [data-theme="light"] .field-container:focus-within {
+      background-color: #e0d9ef;
+    }
+
+    [data-theme="dark"] .field-container:focus-within {
+      background-color: #5f596b;
+    }
+
+    .field-input,
+    .field-select {
+      width: 100%;
+      border: none;
+      outline: none;
+      background-color: transparent;
+      font-size: 1rem;
+      padding: 0 1rem 0.75rem 1rem;
+      color: var(--md-sys-color-on-surface);
+      border-bottom: 1px solid var(--md-sys-color-on-surface-variant);
+    }
+
+    .field-select {
+      -webkit-appearance: none;
+      -moz-appearance: none;
+      appearance: none;
+      background-repeat: no-repeat;
+      background-position: right 0.75rem center;
+      background-size: 1.5em;
+      padding-right: 2.5rem;
+    }
+
+    [data-theme="light"] .field-select {
+      background-image: url("data:image/svg+xml;charset=US-ASCII,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20width%3D%2224%22%20height%3D%2224%22%20viewBox%3D%220%200%2024%2024%22%3E%3Cpath%20fill%3D%22%2349454F%22%20d%3D%22M7%2010l5%205%205-5z%22%2F%3E%3C%2Fsvg%3E");
+    }
+
+    [data-theme="dark"] .field-select {
+      background-image: url("data:image/svg+xml;charset=US-ASCII,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20width%3D%2224%22%20height%3D%2224%22%20viewBox%3D%220%200%2024%2024%22%3E%3Cpath%20fill%3D%22%23CAC4D0%22%20d%3D%22M7%2010l5%205%205-5z%22%2F%3E%3C%2Fsvg%3E");
+    }
+
+    [data-theme="dark"] .field-select option {
+      background: var(--md-sys-color-surface-variant);
+      color: var(--md-sys-color-on-surface-variant);
+    }
+
+    .field-container::after {
+      content: "";
+      position: absolute;
+      bottom: 0;
+      left: 50%;
+      width: 0;
+      height: 2px;
+      background-color: var(--md-sys-color-primary);
+      transition: width 0.3s, left 0.3s;
+    }
+
+    .field-container:focus-within::after {
+      width: 100%;
+      left: 0;
+    }
+
+    .field-label {
+      position: absolute;
+      top: 1rem;
+      left: 1rem;
+      color: var(--md-sys-color-on-surface-variant);
+      pointer-events: none;
+      transition: all 0.2s ease-out;
+    }
+
+    .field-input:focus+.field-label,
+    .field-input:not(:placeholder-shown)+.field-label,
+    .field-select+.field-label {
+      top: 0.25rem;
+      font-size: 0.75rem;
+    }
+
+    .field-input:focus+.field-label,
+    .field-input:not(:placeholder-shown)+.field-label,
+    .field-select:focus+.field-label {
+      color: var(--md-sys-color-primary);
+    }
+
+    /* --- Hide number input arrows --- */
+    input::-webkit-outer-spin-button,
+    input::-webkit-inner-spin-button {
+      -webkit-appearance: none;
+      margin: 0;
+    }
+
+    input[type="number"] {
+      -moz-appearance: textfield;
+      appearance: textfield;
+    }
+
+    /* --- Grid Layouts --- */
+    .main-inputs-grid {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 1.5rem;
+      margin-bottom: 2rem;
+    }
+
+    .main-inputs-grid>.field-container {
+      flex: 1 1 200px;
+    }
+
+    .main-inputs-grid>div:last-child {
+      flex: 2 1 350px;
+      display: flex;
+    }
+
+    #project-type-selector {
+      height: 100%;
+    }
+
+    .drivers-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+      gap: 1.5rem;
+      margin-top: 2rem;
+    }
+
+    /* --- Result Cards --- */
+    .results-section {
+      margin-top: 2.5rem;
+      padding-top: 2rem;
+      border-top: 1px solid var(--md-sys-color-surface-variant);
+    }
+
+    .results-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(180px, 1fr));
+      gap: 1rem;
+      text-align: center;
+    }
+
+    .result-card {
+      padding: 1.5rem 1rem;
+      border-radius: 16px;
+    }
+
+    .result-card .label {
+      font-size: 0.875rem;
+      font-weight: 500;
+    }
+
+    .result-card .value {
+      font-size: 2.25rem;
+      font-weight: 700;
+      line-height: 1.2;
+      margin: 0.25rem 0;
+    }
+
+    .result-card .unit {
+      font-size: 0.75rem;
+    }
+
+    #effort-result-card {
+      background-color: var(--md-sys-color-primary-container);
+      color: var(--md-sys-color-on-primary-container);
+    }
+
+    #time-result-card {
+      background-color: var(--md-sys-color-secondary-container);
+      color: var(--md-sys-color-on-secondary-container);
+    }
+
+    #staff-result-card {
+      background-color: var(--md-sys-color-tertiary-container);
+      color: var(--md-sys-color-on-tertiary-container);
+    }
+
+    #eaf-result-card {
+      background-color: var(--md-sys-color-surface-variant);
+      color: var(--md-sys-color-on-surface-variant);
+    }
+
+    /* --- Utility & Animation --- */
+    .hidden {
+      display: none;
+    }
+
+    @keyframes fadeIn {
+      from {
+        opacity: 0;
+        transform: translateY(10px);
+      }
+
+      to {
+        opacity: 1;
+        transform: translateY(0);
+      }
+    }
+
+    .fade-in-section {
+      animation: fadeIn 0.5s ease-out;
+    }
+
+    .section-spacer {
+      margin-top: 2.5rem;
+    }
+
+    .field-select option:disabled {
+      color: var(--md-sys-color-outline);
+    }
+  </style>
+</head>
+
+<body>
+  <div class="main-container">
+    <header>
+      <h1 id="main-title">COCOMO 1</h1>
+      <p>Калькулятор оцінки проектів</p>
+      <button id="theme-toggle" title="Перемкнути тему">
+        <svg class="sun-icon" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="currentColor">
+          <path
+            d="M12 7c-2.76 0-5 2.24-5 5s2.24 5 5 5 5-2.24 5-5-2.24-5-5-5zM2 13h2c.55 0 1-.45 1-1s-.45-1-1-1H2c-.55 0-1 .45-1 1s.45 1 1 1zm18 0h2c.55 0 1-.45 1-1s-.45-1-1-1h-2c-.55 0-1 .45-1 1s.45 1 1 1zM11 2v2c0 .55.45 1 1 1s1-.45 1-1V2c0-.55-.45-1-1-1s-1 .45-1 1zm0 18v2c0 .55.45 1 1 1s1-.45 1-1v-2c0-.55-.45-1-1-1s-1 .45-1 1zM5.99 4.58c-.39-.39-1.03-.39-1.41 0-.39.39-.39 1.03 0 1.41l1.06 1.06c.39.39 1.03.39 1.41 0s.39-1.03 0-1.41L5.99 4.58zm12.02 12.02c-.39-.39-1.03-.39-1.41 0-.39.39-.39 1.03 0 1.41l1.06 1.06c.39.39 1.03.39 1.41 0 .39-.39.39-1.03 0-1.41l-1.06-1.06zM18.01 5.99c.39-.39.39-1.03 0-1.41-.39-.39-1.03-.39-1.41 0l-1.06 1.06c-.39.39-.39 1.03 0 1.41s1.03.39 1.41 0l1.06-1.06zM5.99 18.01c.39-.39.39-1.03 0-1.41-.39-.39-1.03-.39-1.41 0l-1.06 1.06c-.39.39-.39 1.03 0 1.41s1.03.39 1.41 0l1.06-1.06z" />
+        </svg>
+        <svg class="moon-icon" xmlns="http://www.w3.org/2000/svg" enable-background="new 0 0 24 24" viewBox="0 0 24 24"
+          fill="currentColor">
+          <path
+            d="M12,3c-4.97,0-9,4.03-9,9s4.03,9,9,9s9-4.03,9-9c0-0.46-0.04-0.92-0.1-1.36c-0.98,1.37-2.58,2.26-4.4,2.26c-3.31,0-6-2.69-6-6c0-1.82,0.89-3.42,2.26-4.4C12.92,3.04,12.46,3,12,3L12,3z" />
+        </svg>
+      </button>
+    </header>
+
+    <div class="segmented-button-container">
+      <button id="cocomo1-model-btn" class="segmented-button active">
+        COCOMO 1
+      </button>
+      <button id="cocomo2-model-btn" class="segmented-button">
+        COCOMO 2
+      </button>
+    </div>
+
+    <!-- COCOMO 1 Section -->
+    <div id="cocomo1-section">
+      <div class="segmented-button-container">
+        <button id="basic-tab" class="segmented-button active">
+          Базовий рівень
+        </button>
+        <button id="intermediate-tab" class="segmented-button">
+          Проміжний рівень
+        </button>
+      </div>
+
+      <div class="main-inputs-grid">
+        <div class="field-container">
+          <input type="number" id="kloc" min="0" class="field-input" placeholder=" " />
+          <label for="kloc" class="field-label">Розмір проекту (KLOC)</label>
+        </div>
+        <div>
+          <div class="segmented-button-container" id="project-type-selector">
+            <label class="segmented-button active">Органічний<input type="radio" name="projectType" value="organic"
+                checked /></label>
+            <label class="segmented-button">Напіврозділений<input type="radio" name="projectType"
+                value="semi-detached" /></label>
+            <label class="segmented-button">Вбудований<input type="radio" name="projectType" value="embedded" /></label>
+          </div>
+        </div>
+      </div>
+
+      <div id="intermediate-section" class="hidden fade-in-section">
+        <div id="cost-drivers-grid" class="drivers-grid">
+          <!-- Атрибути COCOMO 1 генеруються динамічно -->
+        </div>
+      </div>
+    </div>
+
+    <!-- COCOMO 2 Section -->
+    <div id="cocomo2-section" class="hidden fade-in-section">
+      <div class="main-inputs-grid">
+        <div class="field-container">
+          <input type="number" id="kloc2" min="0" class="field-input" placeholder=" " />
+          <label for="kloc2" class="field-label">Розмір проекту (KLOC)</label>
+        </div>
+      </div>
+      <div>
+        <h3 class="section-title">Фактори масштабу (Scale Factors)</h3>
+        <div id="scale-factors-grid" class="drivers-grid">
+          <!-- Фактори масштабу COCOMO 2 генеруються динамічно -->
+        </div>
+      </div>
+      <div class="section-spacer">
+        <h3 class="section-title">Множники зусиль (Effort Multipliers)</h3>
+        <div id="effort-multipliers-grid" class="drivers-grid">
+          <!-- Множники зусиль COCOMO 2 генеруються динамічно -->
+        </div>
+      </div>
+    </div>
+
+    <div class="results-section">
+      <div class="results-grid">
+        <div id="effort-result-card" class="result-card">
+          <p class="label">Трудозатрати</p>
+          <p id="effort-result" class="value">-</p>
+          <p class="unit">людино-місяців</p>
+        </div>
+        <div id="time-result-card" class="result-card">
+          <p class="label">Тривалість</p>
+          <p id="time-result" class="value">-</p>
+          <p class="unit">місяців</p>
+        </div>
+        <div id="staff-result-card" class="result-card">
+          <p class="label">Персонал</p>
+          <p id="staff-result" class="value">-</p>
+          <p class="unit">осіб</p>
+        </div>
+        <div id="eaf-result-card" class="result-card hidden">
+          <p id="eaf-label" class="label">EAF</p>
+          <p id="eaf-result" class="value">-</p>
+          <p class="unit">коефіцієнт</p>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <script src="script.js" defer></script>
+</body>
+
+</html>
