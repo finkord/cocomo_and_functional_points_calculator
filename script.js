@@ -84,10 +84,10 @@ document.addEventListener("DOMContentLoaded", () => {
       ],
     },
     COCOMO2: {
-      A: 3.0, // Corrected from 2.94 to 2.45 for Post Architecture
-      B: 1.12, // Added constant B
-      C: 2.5, // 3,0 1,12 2,5 0,35
-      D: 0.35, // Added constant D
+      A: 2.94,
+      B: 0.91,
+      C: 3.67,
+      D: 0.28,
       ratings: [
         "Дуже низький",
         "Низький",
@@ -96,16 +96,6 @@ document.addEventListener("DOMContentLoaded", () => {
         "Дуже високий",
         "Надзвичайно високий",
       ],
-      // NEW: Ratings for Early Design based on the image
-      // ratingsEarlyDesign: [
-      //   "Extra Low",
-      //   "Very Low",
-      //   "Low",
-      //   "Nominal",
-      //   "High",
-      //   "Very High",
-      //   "Extra High",
-      // ],
       ratingsEarlyDesign: [
         "Екстра низький",
         "Дуже низький",
@@ -137,7 +127,6 @@ document.addEventListener("DOMContentLoaded", () => {
           values: [7.8, 6.24, 4.68, 3.12, 1.56, 0.0],
         },
       },
-      // These are for Post-Architecture
       effortMultipliers: {
         ACAP: {
           name: "Кваліфікація аналітиків",
@@ -208,7 +197,6 @@ document.addEventListener("DOMContentLoaded", () => {
           values: [1.43, 1.14, 1.0, 1.0, 1.0, null],
         },
       },
-      // NEW: Data for Early Design from the image
       effortMultipliersEarlyDesign: {
         PERS: {
           name: "Кваліфікація персоналу (PERS)",
@@ -240,6 +228,65 @@ document.addEventListener("DOMContentLoaded", () => {
         },
       },
     },
+    // --- NEW: FUNCTION POINT CONSTANTS ---
+    FP: {
+      WEIGHTS: {
+        ei: [3, 4, 6], // Вводи (простий, середній, складний)
+        eo: [4, 5, 7], // Виводи
+        eq: [3, 4, 6], // Запити
+        ilf: [7, 10, 15], // Внутрішні файли
+        eif: [5, 7, 10], // Зовнішні файли
+      },
+      ENVIRONMENT_FACTORS: {
+        F1: { name: "Канали передачі даних" },
+        F2: { name: "Розподілені обчислення" },
+        F3: { name: "Вимоги до продуктивності" },
+        F4: { name: "Конфігурація з обмеженням" },
+        F5: { name: "Частота транзакцій" },
+        F6: { name: "Інтерактивний запит і/або запис" },
+        F7: { name: "Ефект. для кінцевого користувача" }, // "Ефективність для кінцевого користувача"
+        F8: { name: "Інтерактивне оновлення" },
+        F9: { name: "Складна обробка" },
+        F10: { name: "Повторне використання" },
+        F11: { name: "Спрощення перетворення/установки" },
+        F12: { name: "Спрощення операції" },
+        F13: { name: "Використання на декількох вузлах" },
+        F14: { name: "Потенціал зміни функції" },
+      },
+      RATINGS: [
+        "0 - Немає",
+        "1 - Випадковий",
+        "2 - Незначний",
+        "3 - Середній",
+        "4 - Значний",
+        "5 - Основний",
+      ],
+      LOC_PER_FP: {
+        // Data from Appendix A
+        "dos-batch": 128,
+        basic: 107,
+        pl1: 80,
+        csharp: 58,
+        lisp: 56,
+        java: 55,
+        javascript: 54,
+        cpp: 53,
+        vb: 50,
+        "db-lang": 40,
+        access: 38,
+        vbscript: 38,
+        "decision-support": 35,
+        foxpro: 34,
+        delphi: 29,
+        "std-oo": 29,
+        vbnet: 28,
+        "std-4gl": 20,
+        html: 15,
+        sql: 13,
+        "sql-forms": 11,
+        excel: 6,
+      },
+    },
   };
 
   // --- DOM Elements ---
@@ -248,11 +295,17 @@ document.addEventListener("DOMContentLoaded", () => {
   const kloc2Input = document.getElementById("kloc2");
   const projectTypeSelector = document.getElementById("project-type-selector");
 
+  // Model Buttons
+  const fpModelBtn = document.getElementById("fp-model-btn"); // NEW
   const cocomo1ModelBtn = document.getElementById("cocomo1-model-btn");
   const cocomo2ModelBtn = document.getElementById("cocomo2-model-btn");
+
+  // Model Sections
+  const fpSection = document.getElementById("fp-section"); // NEW
   const cocomo1Section = document.getElementById("cocomo1-section");
   const cocomo2Section = document.getElementById("cocomo2-section");
 
+  // COCOMO 1 Elements
   const basicTab = document.getElementById("basic-tab");
   const intermediateTab = document.getElementById("intermediate-tab");
   const intermediateSection = document.getElementById("intermediate-section");
@@ -273,19 +326,39 @@ document.addEventListener("DOMContentLoaded", () => {
     "early-design-multipliers-grid"
   );
 
+  // --- NEW: Function Point Elements ---
+  const ufpInputs = document.querySelectorAll(".fp-input");
+  const languageSelect = document.getElementById("language-select");
+  const environmentFactorsGrid = document.getElementById(
+    "environment-factors-grid"
+  );
+
+  // --- Result Elements ---
   const effortResult = document.getElementById("effort-result");
   const timeResult = document.getElementById("time-result");
   const staffResult = document.getElementById("staff-result");
   const eafLabel = document.getElementById("eaf-label");
   const eafResult = document.getElementById("eaf-result");
   const eafResultCard = document.getElementById("eaf-result-card");
+
+  // NEW: FP Result Elements
+  const ufpResultCard = document.getElementById("ufp-result-card");
+  const cafResultCard = document.getElementById("caf-result-card");
+  const afpResultCard = document.getElementById("afp-result-card");
+  const klocResultCard = document.getElementById("kloc-result-card");
+  const ufpResult = document.getElementById("ufp-result");
+  const cafResult = document.getElementById("caf-result");
+  const afpResult = document.getElementById("afp-result");
+  const klocResult = document.getElementById("kloc-result");
+
+  // Other
   const themeToggle = document.getElementById("theme-toggle");
   const htmlEl = document.documentElement;
 
   // --- State ---
-  let currentModel = "cocomo1";
+  let currentModel = "cocomo1"; // Default model
   let c1Mode = "basic";
-  let c2Mode = "post-architecture"; // NEW: State for COCOMO 2 sub-model
+  let c2Mode = "post-architecture";
 
   // --- Dynamic UI Creation ---
   function createSelectInputs(gridElement, drivers, ratings, modelSuffix) {
@@ -296,7 +369,7 @@ document.addEventListener("DOMContentLoaded", () => {
       container.className = "field-container";
 
       const select = document.createElement("select");
-      select.id = `${key}-${modelSuffix}`; // Use dynamic suffix
+      select.id = `${key}-${modelSuffix}`;
       select.className = "field-select";
 
       ratings.forEach((rating, index) => {
@@ -304,11 +377,15 @@ document.addEventListener("DOMContentLoaded", () => {
         option.value = index;
         option.textContent = rating;
 
-        if (driver.values[index] === null) {
+        // Handle 'null' values for COCOMO drivers
+        if (driver.values && driver.values[index] === null) {
           option.disabled = true;
         }
 
-        if (rating === "Номінальний" || rating === "Nominal") {
+        // Set default "Nominal" for COCOMO, "0" for FP
+        const defaultRating =
+          modelSuffix === "fp" ? "0 - Немає" : "Номінальний";
+        if (rating === defaultRating) {
           option.selected = true;
         }
         select.appendChild(option);
@@ -327,12 +404,51 @@ document.addEventListener("DOMContentLoaded", () => {
     }
   }
 
+  // --- NEW: Populate Language Select ---
+  function populateLanguageSelect() {
+    const languages = CONSTANTS.FP.LOC_PER_FP;
+    // Sort languages by name for better UX
+    const sortedKeys = Object.keys(languages).sort((a, b) =>
+      a.localeCompare(b)
+    );
+
+    // Add a placeholder
+    const placeholder = document.createElement("option");
+    placeholder.value = "";
+    placeholder.textContent = "Оберіть мову...";
+    placeholder.disabled = true;
+    languageSelect.appendChild(placeholder);
+
+    // Add C++ and C# as top options
+    const priorityLangs = ["cpp", "csharp", "java", "javascript"];
+    priorityLangs.forEach((key) => {
+      const option = document.createElement("option");
+      option.value = key;
+      option.textContent = `${key} (${languages[key]} LOC/FP)`;
+      languageSelect.appendChild(option);
+    });
+
+    // Add remaining languages
+    for (const key of sortedKeys) {
+      if (priorityLangs.includes(key)) continue; // Skip already added
+      const option = document.createElement("option");
+      option.value = key;
+      option.textContent = `${key} (${languages[key]} LOC/FP)`;
+      languageSelect.appendChild(option);
+    }
+
+    // Set default selection
+    languageSelect.value = "cpp";
+  }
+
   // --- Calculation Logic ---
   function calculate() {
     if (currentModel === "cocomo1") {
       calculateCocomo1();
-    } else {
+    } else if (currentModel === "cocomo2") {
       calculateCocomo2();
+    } else if (currentModel === "fp") {
+      calculateFP();
     }
   }
 
@@ -349,7 +465,6 @@ document.addEventListener("DOMContentLoaded", () => {
 
     let effort, time, staff;
     let eaf = 1;
-
     const modelData = CONSTANTS.COCOMO1[c1Mode][projectType];
 
     if (c1Mode === "intermediate") {
@@ -391,7 +506,6 @@ document.addEventListener("DOMContentLoaded", () => {
     let em = 1;
     let scedMultiplier = 1;
 
-    // UPDATED: Conditional EM calculation
     if (c2Mode === "post-architecture") {
       for (const key in CONSTANTS.COCOMO2.effortMultipliers) {
         const select = document.getElementById(`${key}-c2`);
@@ -400,53 +514,124 @@ document.addEventListener("DOMContentLoaded", () => {
           CONSTANTS.COCOMO2.effortMultipliers[key].values[ratingIndex];
 
         if (multiplierValue !== null) {
-          // Bug fix: check for null
           em *= multiplierValue;
-          if (key === "SCED") {
-            scedMultiplier = multiplierValue;
-          }
+          if (key === "SCED") scedMultiplier = multiplierValue;
         }
       }
     } else {
-      // c2Mode === "early-design"
       for (const key in CONSTANTS.COCOMO2.effortMultipliersEarlyDesign) {
-        const select = document.getElementById(`${key}-c2-ed`); // Use new ID suffix
+        const select = document.getElementById(`${key}-c2-ed`);
         const ratingIndex = parseInt(select.value);
         const multiplierValue =
           CONSTANTS.COCOMO2.effortMultipliersEarlyDesign[key].values[
             ratingIndex
           ];
-
         if (multiplierValue !== null) {
-          // Bug fix: check for null
           em *= multiplierValue;
-          if (key === "SCED") {
-            scedMultiplier = multiplierValue;
-          }
+          if (key === "SCED") scedMultiplier = multiplierValue;
         }
       }
     }
 
-    // Corrected formulas based on the provided PDF
     const E = CONSTANTS.COCOMO2.B + 0.01 * sumSF;
     const effort = CONSTANTS.COCOMO2.A * Math.pow(kloc, E) * em;
-
-    const pm_ns = effort / scedMultiplier; // Effort without SCED
-
+    const pm_ns = effort / scedMultiplier;
     const F = CONSTANTS.COCOMO2.D + 0.2 * (E - CONSTANTS.COCOMO2.B);
     const time = scedMultiplier * CONSTANTS.COCOMO2.C * Math.pow(pm_ns, F);
-
     const staff = effort / time;
 
     displayResults({ effort, time, staff, factor: em });
   }
 
+  // --- NEW: Calculate Function Point ---
+  function calculateFP() {
+    let ufp = 0;
+    const weights = CONSTANTS.FP.WEIGHTS;
+    const getVal = (id) => parseFloat(document.getElementById(id).value) || 0;
+
+    // Step 1 & 2: Calculate UFP
+    ufp += getVal("fp-input-ei-s") * weights.ei[0];
+    ufp += getVal("fp-input-ei-m") * weights.ei[1];
+    ufp += getVal("fp-input-ei-c") * weights.ei[2];
+
+    ufp += getVal("fp-input-eo-s") * weights.eo[0];
+    ufp += getVal("fp-input-eo-m") * weights.eo[1];
+    ufp += getVal("fp-input-eo-c") * weights.eo[2];
+
+    ufp += getVal("fp-input-eq-s") * weights.eq[0];
+    ufp += getVal("fp-input-eq-m") * weights.eq[1];
+    ufp += getVal("fp-input-eq-c") * weights.eq[2];
+
+    ufp += getVal("fp-input-ilf-s") * weights.ilf[0];
+    ufp += getVal("fp-input-ilf-m") * weights.ilf[1];
+    ufp += getVal("fp-input-ilf-c") * weights.ilf[2];
+
+    ufp += getVal("fp-input-eif-s") * weights.eif[0];
+    ufp += getVal("fp-input-eif-m") * weights.eif[1];
+    ufp += getVal("fp-input-eif-c") * weights.eif[2];
+
+    // Step 3: Calculate N (Sum of Environment Factors)
+    let n = 0;
+    for (const key in CONSTANTS.FP.ENVIRONMENT_FACTORS) {
+      const select = document.getElementById(`${key}-fp`);
+      n += parseInt(select.value);
+    }
+
+    // Step 4: Calculate CAF
+    const caf = 0.65 + 0.01 * n;
+
+    // Step 5: Calculate AFP
+    const afp = ufp * caf;
+
+    // Step 6: Convert to LOC
+    const langKey = languageSelect.value;
+    const locPerFp = CONSTANTS.FP.LOC_PER_FP[langKey] || 0;
+    const totalLOC = afp * locPerFp;
+    const totalKLOC = totalLOC / 1000;
+
+    // --- Step 7: Calculate COCOMO 1 (Basic) based on FP results ---
+    // This uses the formulas from the PDF (T=a*P^b and F=2.5*T^k)
+    // which match the COCOMO 1 Basic model.
+
+    // Get project type from the COCOMO 1 tab (it's always available)
+    const projectType = document.querySelector(
+      'input[name="projectType"]:checked'
+    ).value;
+    const modelData = CONSTANTS.COCOMO1.basic[projectType];
+
+    let effort = 0,
+      time = 0,
+      staff = 0;
+
+    if (totalKLOC > 0) {
+      effort = modelData.a * Math.pow(totalKLOC, modelData.b);
+      time = modelData.c * Math.pow(effort, modelData.d);
+      staff = effort / time;
+    }
+
+    // Display FP-specific results
+    ufpResult.textContent = ufp.toFixed(0);
+    cafResult.textContent = caf.toFixed(3);
+    afpResult.textContent = afp.toFixed(2);
+    klocResult.textContent = totalKLOC.toFixed(2);
+    klocInput.value = totalKLOC.toFixed(2); // <-- Синхронізує поле COCOMO 1
+    kloc2Input.value = totalKLOC.toFixed(2); // <-- Синхронізує поле COCOMO
+
+    // Display final COCOMO results
+    // We pass 'factor: null' because EAF is not used in this specific calculation
+    displayResults({ effort, time, staff, factor: null });
+  }
+
   // --- UI Update Functions ---
   function displayResults({ effort, time, staff, factor }) {
-    effortResult.textContent = effort.toFixed(2);
-    timeResult.textContent = time.toFixed(2);
-    staffResult.textContent = staff.toFixed(2);
-    eafResult.textContent = factor.toFixed(3);
+    effortResult.textContent = effort > 0 ? effort.toFixed(2) : "-";
+    timeResult.textContent = time > 0 ? time.toFixed(2) : "-";
+    staffResult.textContent = staff > 0 ? staff.toFixed(2) : "-";
+
+    // Only update EAF/EM card if factor is provided
+    if (factor !== null) {
+      eafResult.textContent = factor.toFixed(3);
+    }
   }
 
   function resetResults() {
@@ -454,15 +639,31 @@ document.addEventListener("DOMContentLoaded", () => {
     timeResult.textContent = "-";
     staffResult.textContent = "-";
     eafResult.textContent = "-";
+
+    // NEW: Reset FP results
+    ufpResult.textContent = "-";
+    cafResult.textContent = "-";
+    afpResult.textContent = "-";
+    klocResult.textContent = "-";
   }
 
   function updateUI() {
+    // Hide all FP-specific result cards by default
+    ufpResultCard.classList.add("hidden");
+    cafResultCard.classList.add("hidden");
+    afpResultCard.classList.add("hidden");
+    klocResultCard.classList.add("hidden");
+
     if (currentModel === "cocomo1") {
       mainTitle.textContent = "COCOMO 1";
       cocomo1ModelBtn.classList.add("active");
       cocomo2ModelBtn.classList.remove("active");
+      fpModelBtn.classList.remove("active");
+
       cocomo1Section.classList.remove("hidden");
       cocomo2Section.classList.add("hidden");
+      fpSection.classList.add("hidden");
+
       eafLabel.textContent = "EAF";
 
       if (c1Mode === "basic") {
@@ -476,29 +677,49 @@ document.addEventListener("DOMContentLoaded", () => {
         intermediateSection.classList.remove("hidden");
         eafResultCard.classList.remove("hidden");
       }
-    } else {
-      // cocomo2
+    } else if (currentModel === "cocomo2") {
       mainTitle.textContent = "COCOMO 2";
       cocomo2ModelBtn.classList.add("active");
       cocomo1ModelBtn.classList.remove("active");
+      fpModelBtn.classList.remove("active");
+
       cocomo2Section.classList.remove("hidden");
       cocomo1Section.classList.add("hidden");
+      fpSection.classList.add("hidden");
+
       eafLabel.textContent = "EM";
       eafResultCard.classList.remove("hidden");
 
-      // NEW: Toggle COCOMO 2 sub-models
       if (c2Mode === "post-architecture") {
         postArchitectureTab.classList.add("active");
         earlyDesignTab.classList.remove("active");
         postArchitectureSection.classList.remove("hidden");
         earlyDesignSection.classList.add("hidden");
       } else {
-        // early-design
         earlyDesignTab.classList.add("active");
         postArchitectureTab.classList.remove("active");
         earlyDesignSection.classList.remove("hidden");
         postArchitectureSection.classList.add("hidden");
       }
+    } else {
+      // currentModel === "fp"
+      mainTitle.textContent = "Function Point";
+      fpModelBtn.classList.add("active");
+      cocomo1ModelBtn.classList.remove("active");
+      cocomo2ModelBtn.classList.remove("active");
+
+      fpSection.classList.remove("hidden");
+      cocomo1Section.classList.add("hidden");
+      cocomo2Section.classList.add("hidden");
+
+      // Show all FP result cards
+      ufpResultCard.classList.remove("hidden");
+      cafResultCard.classList.remove("hidden");
+      afpResultCard.classList.remove("hidden");
+      klocResultCard.classList.remove("hidden");
+
+      // Hide the EAF card
+      eafResultCard.classList.add("hidden");
     }
     calculate();
   }
@@ -528,6 +749,11 @@ document.addEventListener("DOMContentLoaded", () => {
     }
   });
 
+  // Model switching
+  fpModelBtn.addEventListener("click", () => {
+    currentModel = "fp";
+    updateUI();
+  });
   cocomo1ModelBtn.addEventListener("click", () => {
     currentModel = "cocomo1";
     updateUI();
@@ -537,6 +763,7 @@ document.addEventListener("DOMContentLoaded", () => {
     updateUI();
   });
 
+  // COCOMO 1 tabs
   basicTab.addEventListener("click", () => {
     c1Mode = "basic";
     updateUI();
@@ -546,7 +773,7 @@ document.addEventListener("DOMContentLoaded", () => {
     updateUI();
   });
 
-  // NEW: Listeners for COCOMO 2 sub-models
+  // COCOMO 2 tabs
   earlyDesignTab.addEventListener("click", () => {
     c2Mode = "early-design";
     updateUI();
@@ -556,10 +783,16 @@ document.addEventListener("DOMContentLoaded", () => {
     updateUI();
   });
 
+  // --- NEW: FP Listeners ---
+  ufpInputs.forEach((input) => input.addEventListener("input", calculate));
+  languageSelect.addEventListener("input", calculate);
+
+  // Theme
   themeToggle.addEventListener("click", toggleTheme);
 
   // --- Initialization ---
   function initialize() {
+    // Theme
     const savedTheme = localStorage.getItem("theme");
     const prefersDark = window.matchMedia(
       "(prefers-color-scheme: dark)"
@@ -567,7 +800,7 @@ document.addEventListener("DOMContentLoaded", () => {
     if (savedTheme) applyTheme(savedTheme);
     else if (prefersDark) applyTheme("dark");
 
-    // COCOMO 1
+    // --- Populate COCOMO 1 ---
     createSelectInputs(
       costDriversGrid,
       CONSTANTS.COCOMO1.costDrivers,
@@ -575,7 +808,7 @@ document.addEventListener("DOMContentLoaded", () => {
       "c1"
     );
 
-    // COCOMO 2 - Scale Factors (Common)
+    // --- Populate COCOMO 2 ---
     createSelectInputs(
       scaleFactorsGrid,
       CONSTANTS.COCOMO2.scaleFactors,
@@ -583,8 +816,7 @@ document.addEventListener("DOMContentLoaded", () => {
       "c2"
     );
 
-    // COCOMO 2 - Post-Architecture EMs
-    // I also re-ordered the Effort Multipliers to match the PDF table for consistency.
+    // Order Post-Architecture drivers as in the original file
     const orderedEffortMultipliers = {
       ACAP: CONSTANTS.COCOMO2.effortMultipliers.ACAP,
       AEXP: CONSTANTS.COCOMO2.effortMultipliers.AEXP,
@@ -610,15 +842,23 @@ document.addEventListener("DOMContentLoaded", () => {
       CONSTANTS.COCOMO2.ratings,
       "c2"
     );
-
-    // NEW: COCOMO 2 - Early Design EMs
     createSelectInputs(
       earlyDesignMultipliersGrid,
       CONSTANTS.COCOMO2.effortMultipliersEarlyDesign,
       CONSTANTS.COCOMO2.ratingsEarlyDesign,
-      "c2-ed" // New suffix to avoid ID conflicts
+      "c2-ed"
     );
 
+    // --- NEW: Populate Function Point ---
+    populateLanguageSelect();
+    createSelectInputs(
+      environmentFactorsGrid,
+      CONSTANTS.FP.ENVIRONMENT_FACTORS,
+      CONSTANTS.FP.RATINGS,
+      "fp"
+    );
+
+    // Final UI setup and calculation
     updateUI();
   }
 

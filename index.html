@@ -4,7 +4,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Калькулятор COCOMO 1 & 2 - Material Design 3</title>
+  <title>Калькулятор COCOMO & Function Point - MD3</title>
   <link rel="icon"
     href="data:image/svg+xml,%3csvg width='64' height='64' viewBox='0 0 64 64' fill='none' xmlns='http://www.w3.org/2000/svg'%3e%3crect width='64' height='64' rx='12' fill='%236750A4'/%3e%3cpath d='M45.5 32C45.5 40.5564 38.5564 47.5 30 47.5C21.4437 47.5 14.5 40.5564 14.5 32C14.5 23.4437 21.4437 16.5 30 16.5C34.5684 16.5 38.6833 18.5135 41.5 21.5' stroke='white' stroke-width='6' stroke-linecap='round'/%3e%3c/svg%3e" />
   <link rel="preconnect" href="https://fonts.googleapis.com" />
@@ -36,6 +36,12 @@
       --md-sys-color-on-surface-variant: #49454f;
       --md-sys-color-outline: #79747e;
       --md-sys-color-shadow: #000000;
+
+      /* Custom colors for new result cards */
+      --md-sys-color-info-container: #d6e3ff;
+      --md-sys-color-on-info-container: #001c3b;
+      --md-sys-color-warning-container: #fff0d4;
+      --md-sys-color-on-warning-container: #261900;
     }
 
     :root[data-theme="dark"] {
@@ -62,6 +68,12 @@
       --md-sys-color-on-surface-variant: #cac4d0;
       --md-sys-color-outline: #938f99;
       --md-sys-color-shadow: #000000;
+
+      /* Custom colors for new result cards (Dark) */
+      --md-sys-color-info-container: #20488f;
+      --md-sys-color-on-info-container: #d6e3ff;
+      --md-sys-color-warning-container: #5a4200;
+      --md-sys-color-on-warning-container: #fff0d4;
     }
 
     /* --- Base Styles --- */
@@ -192,6 +204,8 @@
       display: flex;
       align-items: center;
       justify-content: center;
+      word-break: normal;
+      overflow-wrap: anywhere
     }
 
     .segmented-button:not(:last-child) {
@@ -342,6 +356,48 @@
       margin-top: 2rem;
     }
 
+    /* --- FP Grid --- */
+    .fp-grid {
+      display: grid;
+      grid-template-columns: 1.5fr repeat(3, 1fr);
+      gap: 1rem;
+      align-items: center;
+      margin-bottom: 2rem;
+    }
+
+    .fp-grid-header {
+      font-size: 0.75rem;
+      font-weight: 600;
+      color: var(--md-sys-color-on-surface-variant);
+      text-align: left;
+    }
+
+    .fp-grid-header:first-child {
+      text-align: left;
+    }
+
+    .fp-grid-label {
+      font-size: 0.9rem;
+      font-weight: 500;
+      color: var(--md-sys-color-on-surface);
+      text-align: left;
+      padding-left: 0.5rem;
+    }
+
+    .fp-grid .field-label {
+      /* Adjust label for inputs inside grid */
+      display: none;
+    }
+
+    .fp-grid .field-container {
+      padding-top: 0;
+    }
+
+    .fp-grid .field-input {
+      padding: 0.75rem 1rem;
+      text-align: center;
+    }
+
     /* --- Result Cards --- */
     .results-section {
       margin-top: 2.5rem;
@@ -377,6 +433,7 @@
       font-size: 0.75rem;
     }
 
+    /* COCOMO Cards */
     #effort-result-card {
       background-color: var(--md-sys-color-primary-container);
       color: var(--md-sys-color-on-primary-container);
@@ -392,10 +449,25 @@
       color: var(--md-sys-color-on-tertiary-container);
     }
 
+    /* EAF/EM Card */
     #eaf-result-card {
       background-color: var(--md-sys-color-surface-variant);
       color: var(--md-sys-color-on-surface-variant);
     }
+
+    /* FP Cards */
+    #ufp-result-card,
+    #kloc-result-card {
+      background-color: var(--md-sys-color-info-container);
+      color: var(--md-sys-color-on-info-container);
+    }
+
+    #caf-result-card,
+    #afp-result-card {
+      background-color: var(--md-sys-color-warning-container);
+      color: var(--md-sys-color-on-warning-container);
+    }
+
 
     /* --- Utility & Animation --- */
     .hidden {
@@ -447,6 +519,9 @@
     </header>
 
     <div class="segmented-button-container">
+      <button id="fp-model-btn" class="segmented-button">
+        Function Point
+      </button>
       <button id="cocomo1-model-btn" class="segmented-button active">
         COCOMO 1
       </button>
@@ -525,11 +600,108 @@
           </div>
         </div>
       </div>
-
     </div>
+
+    <div id="fp-section" class="hidden fade-in-section">
+      <h3 class="section-title">1. Нескориговані функціональні точки (UFP)</h3>
+      <div class="fp-grid">
+        <div class="fp-grid-header">Тип функції</div>
+        <div class="fp-grid-header">Простий</div>
+        <div class="fp-grid-header">Середній</div>
+        <div class="fp-grid-header">Складний</div>
+
+        <div class="fp-grid-label">Зовнішні вводи (EI)</div>
+        <div class="field-container">
+          <input type="number" id="fp-input-ei-s" min="0" class="field-input fp-input" placeholder="x 3" />
+        </div>
+        <div class="field-container">
+          <input type="number" id="fp-input-ei-m" min="0" class="field-input fp-input" placeholder="x 4" />
+        </div>
+        <div class="field-container">
+          <input type="number" id="fp-input-ei-c" min="0" class="field-input fp-input" placeholder="x 6" />
+        </div>
+
+        <div class="fp-grid-label">Зовнішні виводи (EO)</div>
+        <div class="field-container">
+          <input type="number" id="fp-input-eo-s" min="0" class="field-input fp-input" placeholder="x 4" />
+        </div>
+        <div class="field-container">
+          <input type="number" id="fp-input-eo-m" min="0" class="field-input fp-input" placeholder="x 5" />
+        </div>
+        <div class="field-container">
+          <input type="number" id="fp-input-eo-c" min="0" class="field-input fp-input" placeholder="x 7" />
+        </div>
+
+        <div class="fp-grid-label">Зовнішні запити (EQ)</div>
+        <div class="field-container">
+          <input type="number" id="fp-input-eq-s" min="0" class="field-input fp-input" placeholder="x 3" />
+        </div>
+        <div class="field-container">
+          <input type="number" id="fp-input-eq-m" min="0" class="field-input fp-input" placeholder="x 4" />
+        </div>
+        <div class="field-container">
+          <input type="number" id="fp-input-eq-c" min="0" class="field-input fp-input" placeholder="x 6" />
+        </div>
+
+        <div class="fp-grid-label">Внутрішні лог. файли (ILF)</div>
+        <div class="field-container">
+          <input type="number" id="fp-input-ilf-s" min="0" class="field-input fp-input" placeholder="x 7" />
+        </div>
+        <div class="field-container">
+          <input type="number" id="fp-input-ilf-m" min="0" class="field-input fp-input" placeholder="x 10" />
+        </div>
+        <div class="field-container">
+          <input type="number" id="fp-input-ilf-c" min="0" class="field-input fp-input" placeholder="x 15" />
+        </div>
+
+        <div class="fp-grid-label">Зовнішні інтерф. файли (EIF)</div>
+        <div class="field-container">
+          <input type="number" id="fp-input-eif-s" min="0" class="field-input fp-input" placeholder="x 5" />
+        </div>
+        <div class="field-container">
+          <input type="number" id="fp-input-eif-m" min="0" class="field-input fp-input" placeholder="x 7" />
+        </div>
+        <div class="field-container">
+          <input type="number" id="fp-input-eif-c" min="0" class="field-input fp-input" placeholder="x 10" />
+        </div>
+      </div>
+
+      <h3 class="section-title">2. Мова програмування (для LOC)</h3>
+      <div class="field-container" style="margin-bottom: 2rem;">
+        <select id="language-select" class="field-select">
+        </select>
+        <label for="language-select" class="field-label">Мова програмування</label>
+      </div>
+
+      <h3 class="section-title">3. Фактори середовища (N)</h3>
+      <div id="environment-factors-grid" class="drivers-grid">
+      </div>
+    </div>
+
 
     <div class="results-section">
       <div class="results-grid">
+        <div id="ufp-result-card" class="result-card hidden">
+          <p class="label">Total UFP</p>
+          <p id="ufp-result" class="value">-</p>
+          <p class="unit">точок</p>
+        </div>
+        <div id="caf-result-card" class="result-card hidden">
+          <p class="label">CAF</p>
+          <p id="caf-result" class="value">-</p>
+          <p class="unit">коефіцієнт</p>
+        </div>
+        <div id="afp-result-card" class="result-card hidden">
+          <p class="label">Total AFP</p>
+          <p id="afp-result" class="value">-</p>
+          <p class="unit">точок</p>
+        </div>
+        <div id="kloc-result-card" class="result-card hidden">
+          <p class="label">Розмір (KLOC)</p>
+          <p id="kloc-result" class="value">-</p>
+          <p class="unit">тис. рядків коду</p>
+        </div>
+
         <div id="effort-result-card" class="result-card">
           <p class="label">Трудозатрати</p>
           <p id="effort-result" class="value">-</p>
@@ -545,6 +717,7 @@
           <p id="staff-result" class="value">-</p>
           <p class="unit">осіб</p>
         </div>
+
         <div id="eaf-result-card" class="result-card hidden">
           <p id="eaf-label" class="label">EAF</p>
           <p id="eaf-result" class="value">-</p>
